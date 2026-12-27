@@ -1,5 +1,5 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Http;
+using System.Text.RegularExpressions;
+using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Talabat.APis.DTOs;
 using Talabat.APis.Errors;
@@ -8,43 +8,48 @@ using Talabat.Core.Repositories;
 
 namespace Talabat.APis.Controllers
 {
-
-    public class BasketsController : ApiBaseController
+    [Route("api/basket")]
+    public class BasketController : ApiBaseController
     {
+        private static readonly Regex ValidId = new("^[A-Za-z0-9-]{8,64}$", RegexOptions.Compiled);
         private readonly IBasketRepository _basketRepository;
         private readonly IMapper _mapper;
 
-        public BasketsController(IBasketRepository basketRepository , IMapper mapper)
+        public BasketController(IBasketRepository basketRepository, IMapper mapper)
         {
             _basketRepository = basketRepository;
             _mapper = mapper;
         }
-        //GET or ReCreate Basket
+
         [HttpGet]
-        public async Task<ActionResult<CustomerBasket>> GetCustomerBasket(string BasketId)
+        public async Task<ActionResult<CustomerBasket>> GetCustomerBasket(string basketId)
         {
-            var Basket = await _basketRepository.GetBasketAsync(BasketId);
-            //if (Basket is null) return new CustomerBasket(BasketId);
-
-            return Basket is null ? new CustomerBasket(BasketId) : Basket;
+            if (!ValidId.IsMatch(basketId)) return BadRequest(new ApiResponse(400, "Invalid basket id"));
+            var basket = await _basketRepository.GetBasketAsync(basketId);
+            return basket ?? new CustomerBasket(basketId);
         }
 
-        //Update or Create New Basket 
         [HttpPost]
-        public async Task<ActionResult<CustomerBasket>> UpdateBasket(CustomerBasketDto Basket)
-            {
-            var MappedBasket = _mapper.Map<CustomerBasketDto, CustomerBasket>(Basket);
-            var CreatedOrUpdatedBasket =   await _basketRepository.UpdateBasketAsync(MappedBasket);
-            if (CreatedOrUpdatedBasket is null) return BadRequest(new ApiResponse(400));
-            return Ok(CreatedOrUpdatedBasket);
-            }
-
-        //Delete Basket
-        [HttpDelete]
-        public async Task<ActionResult<bool>> DeleteBasket(string BasketId)
+        public async Task<ActionResult<CustomerBasket>> UpdateBasket(CustomerBasketDto basket)
         {
-            return await _basketRepository.DeleteBasketAsync(BasketId);
+            if (!ValidId.IsMatch(basket.Id)) return BadRequest(new ApiResponse(400, "Invalid basket id"));
+            var mapped = _mapper.Map<CustomerBasketDto, CustomerBasket>(basket);
+
+            // Payment fields belong to the server; never take them from the client.
+            var stored = await _basketRepository.GetBasketAsync(basket.Id);
+            mapped.PaymentIntentId = stored?.PaymentIntentId;
+            mapped.ClientSecret = stored?.ClientSecret;
+
+            var saved = await _basketRepository.UpdateBasketAsync(mapped);
+            if (saved is null) return BadRequest(new ApiResponse(400));
+            return Ok(saved);
         }
 
+        [HttpDelete]
+        public async Task<ActionResult<bool>> DeleteBasket(string basketId)
+        {
+            if (!ValidId.IsMatch(basketId)) return BadRequest(new ApiResponse(400, "Invalid basket id"));
+            return await _basketRepository.DeleteBasketAsync(basketId);
+        }
     }
 }

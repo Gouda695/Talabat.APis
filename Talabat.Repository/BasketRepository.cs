@@ -1,4 +1,4 @@
-﻿using StackExchange.Redis;
+using StackExchange.Redis;
 using System;
 using System.Text;
 using System.Text.Json;
@@ -24,14 +24,16 @@ namespace Talabat.Repository
             _database = redis.GetDatabase();
         }
 
+        private static string Key(string id) => $"basket:{id}";
+
         public async Task<bool> DeleteBasketAsync(string BasketId)
         {
-            return await _database.KeyDeleteAsync(BasketId);
+            return await _database.KeyDeleteAsync(Key(BasketId));
         }
 
         public async Task<CustomerBasket?> GetBasketAsync(string BasketId)
         {
-            var basket = await _database.StringGetAsync(BasketId);
+            var basket = await _database.StringGetAsync(Key(BasketId));
 
             return basket.IsNull
                 ? null
@@ -42,7 +44,7 @@ namespace Talabat.Repository
         {
             var jsonBasket = JsonSerializer.Serialize(basket, _options);
 
-            var created = await _database.StringSetAsync(basket.Id, jsonBasket, TimeSpan.FromDays(1));
+            var created = await _database.StringSetAsync(Key(basket.Id), jsonBasket, TimeSpan.FromDays(1));
 
             if (!created) return null;
 

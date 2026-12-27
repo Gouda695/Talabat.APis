@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -14,6 +14,8 @@ using Talabat.Repository;
 using Talabat.Repository.Data;
 using Talabat.Repository.Identity;
 
+using Microsoft.OpenApi.Models;
+
 namespace Talabat.APis
 {
     public class Program
@@ -25,7 +27,20 @@ namespace Talabat.APis
             #region Configure Services
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(c =>
+            {
+                var bearer = new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+                };
+                c.AddSecurityDefinition("Bearer", bearer);
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement { { bearer, Array.Empty<string>() } });
+            });
 
             builder.Services.AddDbContext<StoreContext>(o =>
             {
@@ -74,8 +89,6 @@ namespace Talabat.APis
                 var identityDbContext = services.GetRequiredService<AppIdentityDbContext>();
                 await identityDbContext.Database.MigrateAsync();
 
-                var userManager = services.GetRequiredService<UserManager<AppUser>>();
-                await AppIdentityDbContextSeed.SeedUserAsync(userManager);
                 await StoreContextSeed.SeedAsync(dbContext);
             }
             catch (Exception ex)
@@ -86,12 +99,9 @@ namespace Talabat.APis
             #endregion
 
             #region Configure HTTP Request Pipeline
-            if (app.Environment.IsDevelopment())
-            {
-                app.UseMiddleware<ExceptionMiddleWare>();
-                app.UseSwagger();
-                app.UseSwaggerUI();
-            }
+            app.UseMiddleware<ExceptionMiddleWare>();
+            app.UseSwagger();
+            app.UseSwaggerUI();
 
             app.UseStatusCodePagesWithReExecute("/errors/{0}");
             app.UseHttpsRedirection();
@@ -107,6 +117,7 @@ namespace Talabat.APis
             app.MapControllers();
 
             // ✅ This is the solution for Angular routes like /basket
+            app.MapFallback("api/{**path}", context => { context.Response.StatusCode = 404; return Task.CompletedTask; });
             app.MapFallbackToController("Index", "Fallback");
             #endregion
 

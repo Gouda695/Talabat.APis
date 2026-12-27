@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -26,7 +26,6 @@ namespace Talabat.APis.Controllers
             _mapper = mapper;
             _unitOfWork = unitOfWork;
         }
-        [Authorize]
         [Cached(300)]
         [HttpGet]
         public async Task<ActionResult<Pagination<ProductToReturnDTO>>> GetAllProducts([FromQuery] ProductSpecParams Params)

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,51 +29,53 @@ namespace Talabat.Service
         }
         public async Task<Order?> CreateOrderAsync(string buyerEmail, string basketId, int DeliveryMethodId, Address ShippingAddress)
         {
-            //1.Get Basket From Basket Repo
-            var Basket = await _basketRepository.GetBasketAsync(basketId);
+            var deliveryMethod = await _unitOfWork.Repository<DeliveryMethod>().GetByIdAsync(DeliveryMethodId);
+            if (deliveryMethod is null) return null;
 
-            //2.Get Selected Items at Basket From Product Repo
-            var OrderItems = new List<OrderItem>();
-            if (Basket?.Items.Count > 0)
+            // Makes sure the basket has a payment intent for the current total.
+            var basket = await _paymentService.CreateOrUpdatePaymentIntent(basketId);
+            if (basket?.PaymentIntentId is null || basket.Items is null || basket.Items.Count == 0) return null;
+
+            var orderItems = new List<OrderItem>();
+            foreach (var item in basket.Items)
             {
-                foreach (var item in Basket.Items)
-                {
-                    var Product = await _unitOfWork.Repository<Product>().GetByIdAsync(item.Id);
-                    var ProductItemOrdered = new ProductItemOrder(item.Id, Product.Name, Product.PictureUrl);
-                    var OrderItem = new OrderItem(ProductItemOrdered, Product.Price, item.Quantity);
-                    OrderItems.Add(OrderItem);
-
-
-                }
+                var product = await _unitOfWork.Repository<Product>().GetByIdAsync(item.Id);
+                if (product is null || item.Quantity < 1) return null;
+                var ordered = new ProductItemOrder(product.Id, product.Name, product.PictureUrl);
+                orderItems.Add(new OrderItem(ordered, product.Price, item.Quantity));
             }
-                //3.Calculate SubTotal // price * Quantity
-                var SubTotal = OrderItems.Sum(item => item.Price * item.Quantity);
 
-                //4.Get Delivery Method From DeliveryMethod Repo
-                var DeliveryMethod = await _unitOfWork.Repository<DeliveryMethod>().GetByIdAsync(DeliveryMethodId);
-
-            //5.Create Order
-                var Spec = new OrderWithPaymentIntentSpec(Basket.PaymentIntentId);
-                var ExOrder = await _unitOfWork.Repository<Order>().GetEntityWithSpecAsync(Spec);
-                if (ExOrder is not null) {
-                _unitOfWork.Repository<Order>().Delete(ExOrder);
-                await _paymentService.CreateOrUpdatePaymentIntent(basketId);
-                   }
-                var Order = new Order(buyerEmail, ShippingAddress, DeliveryMethod, OrderItems, SubTotal , Basket.PaymentIntentId);
-
-                //6.Add Order Locally
-                 await _unitOfWork.Repository<Order>().AddAsync(Order);
-
-                //7.Save Order To Database[ToDo]
-                var Result = await _unitOfWork.CompleteAsync();
-                if (Result <= 0) return null;
-                return Order;
+            var spec = new OrderWithPaymentIntentSpec(basket.PaymentIntentId);
+            var existing = await _unitOfWork.Repository<Order>().GetEntityWithSpecAsync(spec);
+            if (existing is not null)
+            {
+                if (existing.BuyerEmail != buyerEmail || existing.Status != OrderStatus.Pending) return null;
+                _unitOfWork.Repository<Order>().Delete(existing);
             }
-        
-          
-        
 
-            public async Task<Order> GetOrdersByIdForSpecificUserAsync(string buyerEmail, int orderId)
+            var subTotal = orderItems.Sum(item => item.Price * item.Quantity);
+            var order = new Order(buyerEmail, ShippingAddress, deliveryMethod, orderItems, subTotal, basket.PaymentIntentId);
+            await _unitOfWork.Repository<Order>().AddAsync(order);
+            var result = await _unitOfWork.CompleteAsync();
+            return result <= 0 ? null : order;
+        }
+
+        public async Task<Order?> ConfirmPaymentAsync(string buyerEmail, int orderId)
+        {
+            var order = await GetOrdersByIdForSpecificUserAsync(buyerEmail, orderId);
+            if (order is null) return null;
+            if (order.Status == OrderStatus.PaymentReceived) return order;
+
+            // Ask Stripe directly; the browser's word is not trusted.
+            if (await _paymentService.IsPaidAsync(order.PaymentIntentId, order.GetTotal()))
+            {
+                order.Status = OrderStatus.PaymentReceived;
+                await _unitOfWork.CompleteAsync();
+            }
+            return order;
+        }
+
+        public async Task<Order> GetOrdersByIdForSpecificUserAsync(string buyerEmail, int orderId)
         {
             var Spec = new OrderSpecifications(buyerEmail , orderId);
             var Order = await _unitOfWork.Repository<Order>().GetEntityWithSpecAsync(Spec);

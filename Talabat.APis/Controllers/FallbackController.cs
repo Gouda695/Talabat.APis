@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.IO;
 
 namespace Talabat.APis.Controllers
@@ -8,7 +8,7 @@ namespace Talabat.APis.Controllers
         public IActionResult Index()
         {
             return PhysicalFile(
-                Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "index.html"),
+                Path.Combine(HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().WebRootPath, "index.html"),
                 "text/html"
             );
         }

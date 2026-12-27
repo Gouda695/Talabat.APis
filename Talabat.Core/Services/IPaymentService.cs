@@ -11,5 +11,6 @@ namespace Talabat.Core.Services
     {
         // fun to create or update payment Intent
         Task<CustomerBasket? > CreateOrUpdatePaymentIntent(string BasketId); 
+        Task<bool> IsPaidAsync(string paymentIntentId, decimal total);
     }
 }

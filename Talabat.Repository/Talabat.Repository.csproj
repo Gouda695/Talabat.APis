@@ -18,4 +18,8 @@
     <ProjectReference Include="..\Talabat.Core\Talabat.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="Data\DataSeed\*.json" CopyToOutputDirectory="PreserveNewest" Link="DataSeed\%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

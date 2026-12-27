@@ -14,5 +14,6 @@ namespace Talabat.Core.Services
         Task<IReadOnlyList<Order>> GetOrdersForSpecificUserAsync(string buyerEmail);
 
         Task<Order> GetOrdersByIdForSpecificUserAsync(string buyerEmail, int orderId); 
+        Task<Order?> ConfirmPaymentAsync(string buyerEmail, int orderId);
     }
 }

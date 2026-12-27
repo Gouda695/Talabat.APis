@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -44,11 +44,12 @@ namespace Talabat.APis.Controllers
             {
                 DisplayName = model.DisplayName,
                 Email = model.Email,
-                UserName = model.Email.Split('@')[0],
+                UserName = model.Email,
                 PhoneNumber = model.PhoneNumber,
             };
             var Result = await _userManager.CreateAsync(User, model.Password);
-            if (!Result.Succeeded) return BadRequest(new ApiResponse(400));
+            if (!Result.Succeeded)
+                return BadRequest(new ApiValidationErrorResponce() { Errors = Result.Errors.Select(E => E.Description).ToList() });
 
             var ReturnedUser = new UserDto()
             {
@@ -63,7 +64,8 @@ namespace Talabat.APis.Controllers
         {
             var User = await _userManager.FindByEmailAsync(model.Email);
             if (User is null) return Unauthorized(new ApiResponse(401));
-            var Result = await _signInManager.CheckPasswordSignInAsync(User, model.Password, false);
+            var Result = await _signInManager.CheckPasswordSignInAsync(User, model.Password, true);
+            if (Result.IsLockedOut) return Unauthorized(new ApiResponse(401, "Too many failed attempts. Try again in a few minutes."));
             if (!Result.Succeeded) return Unauthorized(new ApiResponse(401));
 
             return Ok(new UserDto()
@@ -79,6 +81,7 @@ namespace Talabat.APis.Controllers
         {
             var Email = User.FindFirstValue(ClaimTypes.Email);
             var user = await _userManager.FindByEmailAsync(Email);
+            if (user is null) return Unauthorized(new ApiResponse(401));
             var ReturnedUser = new UserDto()
             {
                 DisplayName = user.DisplayName,
@@ -104,9 +107,17 @@ namespace Talabat.APis.Controllers
         {
             var user = await _userManager.FindUserWithAddressAsync(User);
             if (user is null) return Unauthorized(new ApiResponse(401));
-            var address = _mapper.Map<AddressDto, Address>(UpdateAddress);
-            address.Id = user.Address?.Id ?? 0;
-            user.Address = address;
+            if (user.Address is null)
+                user.Address = _mapper.Map<AddressDto, Talabat.Core.Entities.Identity.Address>(UpdateAddress);
+            else
+            {
+                user.Address.FirstName = UpdateAddress.FirstName;
+                user.Address.LastName = UpdateAddress.LastName;
+                user.Address.Street = UpdateAddress.Street;
+                user.Address.City = UpdateAddress.City;
+                user.Address.Country = UpdateAddress.Country;
+            }
+
             var Result = await _userManager.UpdateAsync(user);
             if (!Result.Succeeded) return BadRequest(new ApiResponse(400));
             return Ok(UpdateAddress);

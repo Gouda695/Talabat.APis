@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -39,7 +39,7 @@ namespace Talabat.APis.Controllers
             var MappedAddress = _mapper.Map<AddressDto, Address>(orderDto.shipToAddress);
             var Order = await _orderService.CreateOrderAsync(BuyerEmail, orderDto.BasketId, orderDto.DeliveryMethodId, MappedAddress);
             if (Order is null) return BadRequest(new ApiResponse(400, "There is a problem With Your Order"));
-            return Ok(Order);
+            return Ok(_mapper.Map<Order, OrderToReturnDto>(Order));
         }
 
         [ProducesResponseType(typeof(IReadOnlyList<Order>), StatusCodes.Status200OK)]
@@ -72,6 +72,15 @@ namespace Talabat.APis.Controllers
             return Ok(MappedOrder);
 
         }
+        [Authorize]
+        [HttpPost("{id}/confirm-payment")]
+        public async Task<ActionResult<OrderToReturnDto>> ConfirmPayment(int id)
+        {
+            var order = await _orderService.ConfirmPaymentAsync(User.FindFirstValue(ClaimTypes.Email), id);
+            if (order is null) return NotFound(new ApiResponse(404));
+            return Ok(_mapper.Map<Order, OrderToReturnDto>(order));
+        }
+
         [HttpGet("DeliveryMethods")]
         public async Task<ActionResult<IReadOnlyList<DeliveryMethod>>> GetDeliveryMethods()
         {
