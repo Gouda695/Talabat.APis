@@ -1,0 +1,24 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Talabat.Core.Entities;
+
+namespace Talabat.Core.Speicfications
+{
+    public class ProductWithFiltrationForCountSpec : BaseOfSpeecifications<Product>
+    {
+        public ProductWithFiltrationForCountSpec(ProductSpecParams Params) : 
+            base(p =>
+           (string.IsNullOrEmpty(Params.Search) || p.Name.ToLower().Contains(Params.Search))
+            &&
+            (!Params.BrandId.HasValue || p.ProductBrandId == Params.BrandId)
+			&& 
+			(!Params.TypeId.HasValue || p.ProductTypeId == Params.TypeId)
+			)
+        {
+            
+        }
+    }
+}
