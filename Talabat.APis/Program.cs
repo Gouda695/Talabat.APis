@@ -29,6 +29,7 @@ namespace Talabat.APis
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
             {
+                c.SwaggerDoc("v1", new OpenApiInfo { Title = "Copper Cup API", Version = "v1" });
                 var bearer = new OpenApiSecurityScheme
                 {
                     Name = "Authorization",

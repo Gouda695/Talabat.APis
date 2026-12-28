@@ -1,5 +1,8 @@
 # Copper Cup API
 
+**Live site:** https://coppercup-demo.runasp.net  
+**Swagger:** https://coppercup-demo.runasp.net/swagger
+
 A demo coffee shop: ASP.NET Core 6 Web API with SQL Server, Redis, JWT authentication and Stripe (test mode only).
 The compiled Angular site in `Talabat.APis/wwwroot` is served by the same app.
 Frontend source: https://github.com/Gouda695/copper-cup-web
