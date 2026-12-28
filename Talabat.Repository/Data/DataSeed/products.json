@@ -3,7 +3,7 @@
     "Name": "Double Caramel Frappe",
     "Description": "A blended caramel drink topped with whipped cream.",
     "Price": 200,
-    "PictureUrl": "images/products/caramel-frappe.svg",
+    "PictureUrl": "images/products/caramel-frappe.jpg",
     "ProductTypeId": 1,
     "ProductBrandId": 1
   },
@@ -11,7 +11,7 @@
     "Name": "White Chocolate Mocha Frappe",
     "Description": "White chocolate blended with ice and espresso.",
     "Price": 150,
-    "PictureUrl": "images/products/white-mocha-frappe.svg",
+    "PictureUrl": "images/products/white-mocha-frappe.jpg",
     "ProductTypeId": 1,
     "ProductBrandId": 1
   },
@@ -19,7 +19,7 @@
     "Name": "Iced Cafe Latte",
     "Description": "Espresso and cold milk over ice.",
     "Price": 180,
-    "PictureUrl": "images/products/iced-latte.svg",
+    "PictureUrl": "images/products/iced-latte.jpg",
     "ProductTypeId": 2,
     "ProductBrandId": 1
   },
@@ -27,7 +27,7 @@
     "Name": "White Chocolate Mocha",
     "Description": "Espresso, steamed milk and white chocolate.",
     "Price": 300,
-    "PictureUrl": "images/products/white-mocha.svg",
+    "PictureUrl": "images/products/white-mocha.jpg",
     "ProductTypeId": 3,
     "ProductBrandId": 2
   },
@@ -35,7 +35,7 @@
     "Name": "Iced Caramel Macchiato",
     "Description": "Layered vanilla, milk and espresso over ice with caramel.",
     "Price": 250,
-    "PictureUrl": "images/products/iced-caramel-macchiato.svg",
+    "PictureUrl": "images/products/iced-caramel-macchiato.jpg",
     "ProductTypeId": 4,
     "ProductBrandId": 1
   },
@@ -43,7 +43,7 @@
     "Name": "Hot Caramel Macchiato",
     "Description": "Steamed milk marked with espresso and caramel.",
     "Price": 120,
-    "PictureUrl": "images/products/hot-caramel-macchiato.svg",
+    "PictureUrl": "images/products/hot-caramel-macchiato.jpg",
     "ProductTypeId": 4,
     "ProductBrandId": 5
   },
@@ -51,7 +51,7 @@
     "Name": "Iced Matcha Latte",
     "Description": "Japanese-style green tea with chilled milk.",
     "Price": 10,
-    "PictureUrl": "images/products/iced-matcha-latte.svg",
+    "PictureUrl": "images/products/iced-matcha-latte.jpg",
     "ProductTypeId": 5,
     "ProductBrandId": 2
   },
@@ -59,7 +59,7 @@
     "Name": "Honey Cake",
     "Description": "Soft honey layers with a light cream filling.",
     "Price": 8,
-    "PictureUrl": "images/products/honey-cake.svg",
+    "PictureUrl": "images/products/honey-cake.jpg",
     "ProductTypeId": 6,
     "ProductBrandId": 1
   },
@@ -67,7 +67,7 @@
     "Name": "Blueberry Cheesecake",
     "Description": "Creamy cheesecake with a blueberry topping.",
     "Price": 15,
-    "PictureUrl": "images/products/blueberry-cheesecake.svg",
+    "PictureUrl": "images/products/blueberry-cheesecake.jpg",
     "ProductTypeId": 6,
     "ProductBrandId": 1
   },
@@ -75,7 +75,7 @@
     "Name": "Glazed Donuts",
     "Description": "A fresh donut with a sweet glaze and sprinkles.",
     "Price": 18,
-    "PictureUrl": "images/products/glazed-donut.svg",
+    "PictureUrl": "images/products/glazed-donut.jpg",
     "ProductTypeId": 7,
     "ProductBrandId": 3
   },
@@ -83,7 +83,7 @@
     "Name": "Greek Salad",
     "Description": "Tomato, olives, greens and feta.",
     "Price": 15,
-    "PictureUrl": "images/products/greek-salad.svg",
+    "PictureUrl": "images/products/greek-salad.jpg",
     "ProductTypeId": 7,
     "ProductBrandId": 1
   },
@@ -91,7 +91,7 @@
     "Name": "Classic Latte Macchiato",
     "Description": "Espresso poured through foamed milk.",
     "Price": 16,
-    "PictureUrl": "images/products/classic-macchiato.svg",
+    "PictureUrl": "images/products/classic-macchiato.jpg",
     "ProductTypeId": 4,
     "ProductBrandId": 4
   },
@@ -99,7 +99,7 @@
     "Name": "Vanilla Latte Macchiato",
     "Description": "A smooth macchiato with vanilla.",
     "Price": 14,
-    "PictureUrl": "images/products/vanilla-macchiato.svg",
+    "PictureUrl": "images/products/vanilla-macchiato.jpg",
     "ProductTypeId": 4,
     "ProductBrandId": 4
   },
@@ -107,7 +107,7 @@
     "Name": "Iced Mocha",
     "Description": "Chocolate, espresso and milk over ice.",
     "Price": 250,
-    "PictureUrl": "images/products/iced-mocha.svg",
+    "PictureUrl": "images/products/iced-mocha.jpg",
     "ProductTypeId": 3,
     "ProductBrandId": 6
   },
@@ -115,7 +115,7 @@
     "Name": "Chocolate Drizzle Mocha",
     "Description": "Mocha finished with a dark chocolate drizzle.",
     "Price": 189.99,
-    "PictureUrl": "images/products/chocolate-drizzle-mocha.svg",
+    "PictureUrl": "images/products/chocolate-drizzle-mocha.jpg",
     "ProductTypeId": 3,
     "ProductBrandId": 2
   },
@@ -123,7 +123,7 @@
     "Name": "Chocolate Shavings Mocha",
     "Description": "Mocha topped with cream and chocolate shavings.",
     "Price": 199.99,
-    "PictureUrl": "images/products/chocolate-shavings-mocha.svg",
+    "PictureUrl": "images/products/chocolate-shavings-mocha.jpg",
     "ProductTypeId": 3,
     "ProductBrandId": 2
   },
@@ -131,7 +131,7 @@
     "Name": "Iced White Mocha",
     "Description": "White chocolate mocha served cold.",
     "Price": 150,
-    "PictureUrl": "images/products/iced-white-mocha.svg",
+    "PictureUrl": "images/products/iced-white-mocha.jpg",
     "ProductTypeId": 3,
     "ProductBrandId": 1
   },
@@ -139,7 +139,7 @@
     "Name": "Classic Cafe Mocha",
     "Description": "Our house mocha with cocoa and espresso.",
     "Price": 180,
-    "PictureUrl": "images/products/classic-mocha.svg",
+    "PictureUrl": "images/products/classic-mocha.jpg",
     "ProductTypeId": 3,
     "ProductBrandId": 1
   }
